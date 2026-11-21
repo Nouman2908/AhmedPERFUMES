@@ -49,3 +49,4 @@ The compiled, optimized production files will be output to the `dist/` directory
 - **Styling:** Tailwind CSS + PostCSS
 - **Icons:** Lucide React
 - **Export Engine:** Native HTML5 Canvas 2D + jsPDF
+
