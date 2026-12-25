@@ -7,11 +7,21 @@ import { Image as ImageIcon, Upload, Trash2, RefreshCw, Check, X } from 'lucide-
  * configuring text placement (Name Only / Full Label, Right Golden Box / Center Box),
  * and fine-tuning position & width sliders.
  */
+const TEXT_COLOR_SWATCHES = [
+  { label: 'Jet Black', color: '#0A0A0A' },
+  { label: 'Royal Maroon', color: '#5C0A14' },
+  { label: 'Antique Gold', color: '#9A6F18' },
+  { label: 'Emerald', color: '#013D26' },
+  { label: 'Royal Navy', color: '#0A182F' },
+  { label: 'Pure White', color: '#FFFFFF' },
+];
+
 export default function GalleryOption({
   galleryImages = [],
   activeImageId = null,
   applyMode = 'background', // 'background' | 'overlay'
   textMode = 'name-only', // 'name-only' | 'full-label'
+  textColor = '#0A0A0A',
   boxX = 68, // Left/Right %
   boxY = 46, // Up/Down %
   boxWidth = 44, // Box Width %
@@ -22,6 +32,7 @@ export default function GalleryOption({
   onRemoveFromSticker,
   onApplyModeChange,
   onTextModeChange,
+  onTextColorChange,
   onBoxPositionChange,
 }) {
   const uploadInputRef = useRef(null);
@@ -214,6 +225,42 @@ export default function GalleryOption({
             >
               Center Box
             </button>
+          </div>
+
+          {/* Text Color Picker & Swatches */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-xs text-slate-400">Text Color:</span>
+            <div className="flex items-center gap-1.5 flex-wrap">
+              {TEXT_COLOR_SWATCHES.map((sw) => {
+                const isSelected = textColor.toLowerCase() === sw.color.toLowerCase();
+                return (
+                  <button
+                    key={sw.color}
+                    type="button"
+                    title={sw.label}
+                    onClick={() => onTextColorChange?.(sw.color)}
+                    style={{ backgroundColor: sw.color }}
+                    className={`w-5 h-5 rounded-full border transition ${
+                      isSelected
+                        ? 'ring-2 ring-[#C9A84C] ring-offset-1 ring-offset-[#090D15] border-white scale-110'
+                        : 'border-slate-600 hover:scale-105'
+                    }`}
+                  />
+                );
+              })}
+              <label
+                className="flex items-center gap-1 bg-[#111622] border border-slate-700 hover:border-[#C9A84C] rounded-lg px-1.5 py-0.5 cursor-pointer"
+                title="Pick Custom Color"
+              >
+                <input
+                  type="color"
+                  value={textColor}
+                  onChange={(e) => onTextColorChange?.(e.target.value)}
+                  className="w-4 h-4 bg-transparent border-0 p-0 cursor-pointer"
+                />
+                <span className="text-[10px] font-mono text-slate-300 uppercase">{textColor}</span>
+              </label>
+            </div>
           </div>
 
           {/* 3 Fine-Tuning Sliders */}

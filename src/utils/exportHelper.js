@@ -305,6 +305,7 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   const boxY = galleryConfig.boxY ?? 46;
   const boxWidth = galleryConfig.boxWidth ?? 44;
   const textMode = galleryConfig.textMode || 'name-only';
+  const textColor = galleryConfig.textColor || '#0A0A0A';
 
   const cx = (w * boxX) / 100;
   const cy = (h * boxY) / 100;
@@ -315,7 +316,7 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
 
   if (textMode === 'full-label') {
     const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.145, bw * 0.17), 'bold');
-    ctx.fillStyle = '#0A0A0A';
+    ctx.fillStyle = textColor;
     ctx.font = `bold ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy - h * 0.08);
@@ -348,7 +349,7 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
     drawCenteredText(ctx, orgTxt, cx, cy + h * 0.16);
   } else {
     const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.16, bw * 0.19), 'bold');
-    ctx.fillStyle = '#0A0A0A';
+    ctx.fillStyle = textColor;
     ctx.font = `bold ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy);

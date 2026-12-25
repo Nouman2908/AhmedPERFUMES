@@ -91,7 +91,7 @@ function CustomGalleryBackgroundLabel({
   price = 'M.R.P. 250/-',
   origin = 'Made in INDIA',
 }) {
-  const { image, textMode = 'name-only', boxX = 68, boxY = 46, boxWidth = 44 } = galleryConfig;
+  const { image, textMode = 'name-only', textColor = '#0A0A0A', boxX = 68, boxY = 46, boxWidth = 44 } = galleryConfig;
   const name = (perfumeName || '').trim().toUpperCase();
   const len = name.length;
 
@@ -149,7 +149,7 @@ function CustomGalleryBackgroundLabel({
       >
         <span
           style={{
-            color: '#0A0A0A',
+            color: textColor,
             fontWeight: 800,
             fontSize: nameFontSize,
             letterSpacing: '0.03em',

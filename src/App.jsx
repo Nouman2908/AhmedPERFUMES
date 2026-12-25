@@ -37,6 +37,7 @@ export default function App() {
   const [activeGalleryImageId, setActiveGalleryImageId] = useState(null);
   const [galleryApplyMode, setGalleryApplyMode] = useState('background');
   const [galleryTextMode, setGalleryTextMode] = useState('name-only');
+  const [galleryTextColor, setGalleryTextColor] = useState('#0A0A0A');
   const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 68, boxY: 46, boxWidth: 44 });
 
   // === STICKER SIZE MANAGER STATE ===
@@ -83,11 +84,12 @@ export default function App() {
       image: imgObj.dataUrl,
       applyMode: galleryApplyMode,
       textMode: galleryTextMode,
+      textColor: galleryTextColor,
       boxX: galleryBoxPos.boxX,
       boxY: galleryBoxPos.boxY,
       boxWidth: galleryBoxPos.boxWidth,
     };
-  }, [galleryImages, activeGalleryImageId, galleryApplyMode, galleryTextMode, galleryBoxPos]);
+  }, [galleryImages, activeGalleryImageId, galleryApplyMode, galleryTextMode, galleryTextColor, galleryBoxPos]);
 
   const globalSettings = {
     brandName: globalBrand,
@@ -376,6 +378,7 @@ export default function App() {
               activeImageId={activeGalleryImageId}
               applyMode={galleryApplyMode}
               textMode={galleryTextMode}
+              textColor={galleryTextColor}
               boxX={galleryBoxPos.boxX}
               boxY={galleryBoxPos.boxY}
               boxWidth={galleryBoxPos.boxWidth}
@@ -386,6 +389,7 @@ export default function App() {
               onRemoveFromSticker={() => setActiveGalleryImageId(null)}
               onApplyModeChange={setGalleryApplyMode}
               onTextModeChange={setGalleryTextMode}
+              onTextColorChange={setGalleryTextColor}
               onBoxPositionChange={setGalleryBoxPos}
             />
 
