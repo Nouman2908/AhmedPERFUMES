@@ -33,3 +33,7 @@ Thumbs.db
 *.pdf
 coverage/
 
+# Local bug screenshots / debug folders
+bugs to fix/
+*.jpeg
+

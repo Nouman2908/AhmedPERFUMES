@@ -91,17 +91,25 @@ function CustomGalleryBackgroundLabel({
   price = 'M.R.P. 250/-',
   origin = 'Made in INDIA',
 }) {
-  const { image, textMode = 'name-only', textColor = '#0A0A0A', boxX = 68, boxY = 46, boxWidth = 44 } = galleryConfig;
+  const {
+    image,
+    textMode = 'name-only',
+    textColor = '#000000',
+    fontScale = 1.1,
+    boxX = 67,
+    boxY = 46,
+    boxWidth = 50,
+  } = galleryConfig;
   const name = (perfumeName || '').trim().toUpperCase();
   const len = name.length;
 
-  // Consistent size using container query height (cqh) so text scales automatically with sticker size
-  const baseCqh = textMode === 'full-label' ? 14 : 15.5;
-  let nameFontSize = `${baseCqh}cqh`;
+  // Consistent bold size using container query height (cqh) so text scales automatically with sticker size
+  const baseCqh = (textMode === 'full-label' ? 15.5 : 18) * fontScale;
+  let nameFontSize = `${baseCqh.toFixed(1)}cqh`;
   if (len > 22) nameFontSize = `${(baseCqh * 0.56).toFixed(1)}cqh`;
-  else if (len > 17) nameFontSize = `${(baseCqh * 0.68).toFixed(1)}cqh`;
-  else if (len > 13) nameFontSize = `${(baseCqh * 0.80).toFixed(1)}cqh`;
-  else if (len > 10) nameFontSize = `${(baseCqh * 0.90).toFixed(1)}cqh`;
+  else if (len > 17) nameFontSize = `${(baseCqh * 0.70).toFixed(1)}cqh`;
+  else if (len > 13) nameFontSize = `${(baseCqh * 0.82).toFixed(1)}cqh`;
+  else if (len > 10) nameFontSize = `${(baseCqh * 0.92).toFixed(1)}cqh`;
 
   return (
     <div
@@ -150,7 +158,7 @@ function CustomGalleryBackgroundLabel({
         <span
           style={{
             color: textColor,
-            fontWeight: 800,
+            fontWeight: 900,
             fontSize: nameFontSize,
             letterSpacing: '0.03em',
             textTransform: 'uppercase',

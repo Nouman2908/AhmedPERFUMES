@@ -301,11 +301,12 @@ function drawClassicSticker(ctx, w, h, o, themeId) {
 function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.drawImage(img, 0, 0, w, h);
 
-  const boxX = galleryConfig.boxX ?? 68;
+  const boxX = galleryConfig.boxX ?? 67;
   const boxY = galleryConfig.boxY ?? 46;
-  const boxWidth = galleryConfig.boxWidth ?? 44;
+  const boxWidth = galleryConfig.boxWidth ?? 50;
   const textMode = galleryConfig.textMode || 'name-only';
-  const textColor = galleryConfig.textColor || '#0A0A0A';
+  const textColor = galleryConfig.textColor || '#000000';
+  const fontScale = galleryConfig.fontScale ?? 1.1;
 
   const cx = (w * boxX) / 100;
   const cy = (h * boxY) / 100;
@@ -315,19 +316,19 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.shadowBlur = 0;
 
   if (textMode === 'full-label') {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.145, bw * 0.17), 'bold');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.94, Math.min(h * 0.17, bw * 0.21) * fontScale, '900');
     ctx.fillStyle = textColor;
-    ctx.font = `bold ${nmFS}px ${FONT}`;
+    ctx.font = `900 ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy - h * 0.08);
 
-    const subFS = Math.max(4, h * 0.075);
+    const subFS = Math.max(4, h * 0.08);
     const leftX = cx - bw * 0.45;
     const rightX = cx + bw * 0.45;
     const l1Y = cy + h * 0.06;
 
     const volFS = fitFont(ctx, o.volume, bw * 0.36, subFS, 'bold');
-    ctx.fillStyle = '#111111';
+    ctx.fillStyle = '#000000';
     ctx.font = `bold ${volFS}px ${FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -342,15 +343,15 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
     ctx.fillText(o.price, rightX, l1Y);
 
     const orgTxt = `\u2014 ${o.origin} \u2014`;
-    const orgFS = fitFont(ctx, orgTxt, bw * 0.9, h * 0.06, 'normal');
-    ctx.fillStyle = '#333333';
-    ctx.font = `normal ${orgFS}px ${FONT}`;
+    const orgFS = fitFont(ctx, orgTxt, bw * 0.9, h * 0.065, 'bold');
+    ctx.fillStyle = '#222222';
+    ctx.font = `bold ${orgFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, orgTxt, cx, cy + h * 0.16);
   } else {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.16, bw * 0.19), 'bold');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.94, Math.min(h * 0.19, bw * 0.24) * fontScale, '900');
     ctx.fillStyle = textColor;
-    ctx.font = `bold ${nmFS}px ${FONT}`;
+    ctx.font = `900 ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy);
   }

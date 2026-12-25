@@ -37,8 +37,9 @@ export default function App() {
   const [activeGalleryImageId, setActiveGalleryImageId] = useState(null);
   const [galleryApplyMode, setGalleryApplyMode] = useState('background');
   const [galleryTextMode, setGalleryTextMode] = useState('name-only');
-  const [galleryTextColor, setGalleryTextColor] = useState('#0A0A0A');
-  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 68, boxY: 46, boxWidth: 44 });
+  const [galleryTextColor, setGalleryTextColor] = useState('#000000');
+  const [galleryFontScale, setGalleryFontScale] = useState(1.1);
+  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 67, boxY: 46, boxWidth: 50 });
 
   // === STICKER SIZE MANAGER STATE ===
   const [sizeUnit, setSizeUnit] = useState('cm');
@@ -85,11 +86,12 @@ export default function App() {
       applyMode: galleryApplyMode,
       textMode: galleryTextMode,
       textColor: galleryTextColor,
+      fontScale: galleryFontScale,
       boxX: galleryBoxPos.boxX,
       boxY: galleryBoxPos.boxY,
       boxWidth: galleryBoxPos.boxWidth,
     };
-  }, [galleryImages, activeGalleryImageId, galleryApplyMode, galleryTextMode, galleryTextColor, galleryBoxPos]);
+  }, [galleryImages, activeGalleryImageId, galleryApplyMode, galleryTextMode, galleryTextColor, galleryFontScale, galleryBoxPos]);
 
   const globalSettings = {
     brandName: globalBrand,
@@ -120,10 +122,19 @@ export default function App() {
   };
 
   // === STICKER SIZE MANAGER HANDLERS ===
+  const handleOrientationChange = (nextOrientation) => {
+    setSheetOrientation(nextOrientation);
+    const grid = computeOptimalSheetGrid(labelWidthCm, labelHeightCm, gapXMm, gapYMm, nextOrientation);
+    setCols(grid.cols);
+    setRows(grid.rows);
+    setSheetWidthMm(grid.sheetWmm);
+    setSheetHeightMm(grid.sheetHmm);
+  };
+
   const handleStickerSizeChange = (nextWcm, nextHcm) => {
     setLabelWidthCm(nextWcm);
     setLabelHeightCm(nextHcm);
-    const grid = computeOptimalSheetGrid(nextWcm, nextHcm, gapXMm, gapYMm);
+    const grid = computeOptimalSheetGrid(nextWcm, nextHcm, gapXMm, gapYMm, sheetOrientation);
     setCols(grid.cols);
     setRows(grid.rows);
     setSheetOrientation(grid.orientation);
@@ -135,16 +146,11 @@ export default function App() {
   const handleSelectBottlePreset = (preset) => {
     setLabelWidthCm(preset.widthCm);
     setLabelHeightCm(preset.heightCm);
-    setCols(preset.cols);
-    setRows(preset.rows);
-    setSheetOrientation(preset.orientation);
-    if (preset.orientation === 'landscape') {
-      setSheetWidthMm(457.2);
-      setSheetHeightMm(304.8);
-    } else {
-      setSheetWidthMm(304.8);
-      setSheetHeightMm(457.2);
-    }
+    const grid = computeOptimalSheetGrid(preset.widthCm, preset.heightCm, gapXMm, gapYMm, sheetOrientation);
+    setCols(grid.cols);
+    setRows(grid.rows);
+    setSheetWidthMm(grid.sheetWmm);
+    setSheetHeightMm(grid.sheetHmm);
     setPresetId(preset.id);
   };
 
@@ -379,6 +385,7 @@ export default function App() {
               applyMode={galleryApplyMode}
               textMode={galleryTextMode}
               textColor={galleryTextColor}
+              fontScale={galleryFontScale}
               boxX={galleryBoxPos.boxX}
               boxY={galleryBoxPos.boxY}
               boxWidth={galleryBoxPos.boxWidth}
@@ -390,6 +397,7 @@ export default function App() {
               onApplyModeChange={setGalleryApplyMode}
               onTextModeChange={setGalleryTextMode}
               onTextColorChange={setGalleryTextColor}
+              onFontScaleChange={setGalleryFontScale}
               onBoxPositionChange={setGalleryBoxPos}
             />
 
@@ -399,8 +407,10 @@ export default function App() {
               labelWidthCm={labelWidthCm}
               labelHeightCm={labelHeightCm}
               isLocked={isSizeLocked}
+              sheetOrientation={sheetOrientation}
               onUnitChange={setSizeUnit}
               onSizeChange={handleStickerSizeChange}
+              onOrientationChange={handleOrientationChange}
               onToggleLock={() => setIsSizeLocked((prev) => !prev)}
               onSelectPreset={handleSelectBottlePreset}
               onResetDefault={handleResetDefaultSize}

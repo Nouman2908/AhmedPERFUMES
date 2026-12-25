@@ -239,10 +239,10 @@ export default function MultiPerfumeManager({
               <div className="flex-1">
                 <input
                   type="text"
-                  value={item.perfumeName}
+                  value={(item.perfumeName || '').toUpperCase()}
                   onChange={(e) => updateItem(item.id, 'perfumeName', e.target.value.toUpperCase())}
                   placeholder="PERFUME NAME"
-                  className="w-full bg-slate-900 border border-slate-700 focus:border-[#C9A84C] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold focus:outline-none"
+                  className="w-full bg-slate-900 border border-slate-700 focus:border-[#C9A84C] rounded-lg px-2.5 py-1.5 text-xs text-white font-bold uppercase focus:outline-none"
                 />
               </div>
               <div className="w-20">

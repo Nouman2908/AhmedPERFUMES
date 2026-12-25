@@ -8,7 +8,7 @@ import { Image as ImageIcon, Upload, Trash2, RefreshCw, Check, X } from 'lucide-
  * and fine-tuning position & width sliders.
  */
 const TEXT_COLOR_SWATCHES = [
-  { label: 'Jet Black', color: '#0A0A0A' },
+  { label: 'Pure Black', color: '#000000' },
   { label: 'Royal Maroon', color: '#5C0A14' },
   { label: 'Antique Gold', color: '#9A6F18' },
   { label: 'Emerald', color: '#013D26' },
@@ -21,10 +21,11 @@ export default function GalleryOption({
   activeImageId = null,
   applyMode = 'background', // 'background' | 'overlay'
   textMode = 'name-only', // 'name-only' | 'full-label'
-  textColor = '#0A0A0A',
-  boxX = 68, // Left/Right %
+  textColor = '#000000',
+  fontScale = 1.1,
+  boxX = 67, // Left/Right %
   boxY = 46, // Up/Down %
-  boxWidth = 44, // Box Width %
+  boxWidth = 50, // Box Width %
   onUploadImage,
   onSelectImage,
   onReplaceImage,
@@ -33,6 +34,7 @@ export default function GalleryOption({
   onApplyModeChange,
   onTextModeChange,
   onTextColorChange,
+  onFontScaleChange,
   onBoxPositionChange,
 }) {
   const uploadInputRef = useRef(null);
@@ -205,9 +207,9 @@ export default function GalleryOption({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => onBoxPositionChange({ boxX: 68, boxY: 46, boxWidth: 44 })}
+              onClick={() => onBoxPositionChange({ boxX: 67, boxY: 46, boxWidth: 50 })}
               className={`py-2 px-2.5 rounded-lg border text-xs font-semibold transition ${
-                boxX === 68 && boxY === 46
+                boxX === 67 && boxY === 46
                   ? 'bg-slate-800 border-[#C9A84C] text-[#E6C875]'
                   : 'bg-[#111622] border-slate-800 text-slate-300 hover:border-slate-700'
               }`}
@@ -216,7 +218,7 @@ export default function GalleryOption({
             </button>
             <button
               type="button"
-              onClick={() => onBoxPositionChange({ boxX: 50, boxY: 50, boxWidth: 52 })}
+              onClick={() => onBoxPositionChange({ boxX: 50, boxY: 50, boxWidth: 56 })}
               className={`py-2 px-2.5 rounded-lg border text-xs font-semibold transition ${
                 boxX === 50 && boxY === 50
                   ? 'bg-slate-800 border-[#C9A84C] text-[#E6C875]'
@@ -225,6 +227,25 @@ export default function GalleryOption({
             >
               Center Box
             </button>
+          </div>
+
+          {/* Font Size Slider */}
+          <div className="flex items-center justify-between gap-3 pt-1">
+            <span className="text-xs text-slate-400 shrink-0">Name Size:</span>
+            <div className="flex items-center gap-2 flex-1 max-w-[190px]">
+              <input
+                type="range"
+                min="0.75"
+                max="1.4"
+                step="0.05"
+                value={fontScale}
+                onChange={(e) => onFontScaleChange?.(Number(e.target.value))}
+                className="w-full accent-[#C9A84C] h-1.5 cursor-pointer"
+              />
+              <span className="text-[10px] font-mono text-slate-200 w-9 text-right">
+                {Math.round(fontScale * 100)}%
+              </span>
+            </div>
           </div>
 
           {/* Text Color Picker & Swatches */}

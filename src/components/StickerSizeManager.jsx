@@ -2,13 +2,13 @@ import React from 'react';
 import { Maximize2, RotateCcw, Lock, Unlock, Minus, Plus } from 'lucide-react';
 
 export const BOTTLE_SIZE_PRESETS = [
-  { id: '77-fit', widthCm: 6.2, heightCm: 2.7, subtitle: '77 Sheet Fit', cols: 7, rows: 11, orientation: 'landscape' },
-  { id: '100ml-wide', widthCm: 15.24, heightCm: 5.08, subtitle: '100 ml Wide', cols: 2, rows: 5, orientation: 'landscape' },
-  { id: 'tall-bottle', widthCm: 15.24, heightCm: 6.35, subtitle: 'Tall Bottle', cols: 2, rows: 4, orientation: 'landscape' },
-  { id: '50ml-wrap', widthCm: 10.16, heightCm: 3.81, subtitle: '50 ml Wrap', cols: 3, rows: 11, orientation: 'portrait' },
-  { id: '25ml-bottle', widthCm: 7.62, heightCm: 3.81, subtitle: '25 ml Bottle', cols: 4, rows: 11, orientation: 'portrait' },
-  { id: '6-8ml-attar', widthCm: 6.35, heightCm: 2.54, subtitle: '6–8 ml Attar', cols: 7, rows: 12, orientation: 'landscape' },
-  { id: '126-fit', widthCm: 5.08, heightCm: 2.16, subtitle: '126 Sheet Fit', cols: 6, rows: 21, orientation: 'portrait' },
+  { id: '126-fit', widthCm: 5.08, heightCm: 2.16, subtitle: '126 Sheet Fit (6×21)' },
+  { id: '77-fit', widthCm: 6.2, heightCm: 2.7, subtitle: '77 Fit (6.2×2.7 cm)' },
+  { id: '6-8ml-attar', widthCm: 6.35, heightCm: 2.54, subtitle: '6–8 ml Attar' },
+  { id: '25ml-bottle', widthCm: 7.62, heightCm: 3.81, subtitle: '25 ml Bottle' },
+  { id: '50ml-wrap', widthCm: 10.16, heightCm: 3.81, subtitle: '50 ml Wrap' },
+  { id: '100ml-wide', widthCm: 15.24, heightCm: 5.08, subtitle: '100 ml Wide' },
+  { id: 'tall-bottle', widthCm: 15.24, heightCm: 6.35, subtitle: 'Tall Bottle' },
 ];
 
 const UNIT_FACTORS = {
@@ -24,28 +24,29 @@ function formatInUnit(cmVal, unit) {
 }
 
 /**
- * Computes optimal grid (cols x rows) on a 12"x18" (30.48x45.72cm) sheet,
- * automatically checking both Portrait (30.48x45.72) and Upright/Landscape (45.72x30.48)
- * to maximize sticker yield just like commercial print shops.
+ * Computes grid (cols x rows) strictly for the chosen sheet orientation:
+ * - 'portrait': 12" wide × 18" tall (30.48 × 45.72 cm) — DEFAULT
+ * - 'landscape': 18" wide × 12" tall (45.72 × 30.48 cm)
  */
-export function computeOptimalSheetGrid(widthCm, heightCm, gapXMm = 0, gapYMm = 0) {
+export function computeOptimalSheetGrid(widthCm, heightCm, gapXMm = 0, gapYMm = 0, orientation = 'portrait') {
   const w = Math.max(0.5, widthCm) + gapXMm / 10;
   const h = Math.max(0.5, heightCm) + gapYMm / 10;
 
-  // Portrait 12x18" (30.48 x 45.72 cm)
-  const pCols = Math.max(1, Math.floor((30.48 + gapXMm / 10) / w));
-  const pRows = Math.max(1, Math.floor((45.72 + gapYMm / 10) / h));
-  const pTotal = pCols * pRows;
+  const isLandscape = orientation === 'landscape';
+  const sheetWcm = isLandscape ? 45.72 : 30.48;
+  const sheetHcm = isLandscape ? 30.48 : 45.72;
 
-  // Upright / Landscape 18x12" (45.72 x 30.48 cm)
-  const lCols = Math.max(1, Math.floor((45.72 + gapXMm / 10) / w));
-  const lRows = Math.max(1, Math.floor((30.48 + gapYMm / 10) / h));
-  const lTotal = lCols * lRows;
+  const cols = Math.max(1, Math.floor((sheetWcm + gapXMm / 10 + 0.01) / w));
+  const rows = Math.max(1, Math.floor((sheetHcm + gapYMm / 10 + 0.01) / h));
 
-  if (lTotal > pTotal) {
-    return { cols: lCols, rows: lRows, total: lTotal, orientation: 'landscape', sheetWmm: 457.2, sheetHmm: 304.8 };
-  }
-  return { cols: pCols, rows: pRows, total: pTotal, orientation: 'portrait', sheetWmm: 304.8, sheetHmm: 457.2 };
+  return {
+    cols,
+    rows,
+    total: cols * rows,
+    orientation,
+    sheetWmm: isLandscape ? 457.2 : 304.8,
+    sheetHmm: isLandscape ? 304.8 : 457.2,
+  };
 }
 
 export default function StickerSizeManager({
@@ -53,8 +54,10 @@ export default function StickerSizeManager({
   labelWidthCm = 5.08,
   labelHeightCm = 2.16,
   isLocked = false,
+  sheetOrientation = 'portrait',
   onUnitChange,
   onSizeChange,
+  onOrientationChange,
   onToggleLock,
   onSelectPreset,
   onResetDefault,
@@ -107,6 +110,35 @@ export default function StickerSizeManager({
           <RotateCcw className="w-3 h-3" />
           Reset Default
         </button>
+      </div>
+
+      {/* Sheet Orientation Toggle (Portrait 12x18 Height vs Landscape 18x12 Width) */}
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-slate-300">Sheet Direction</span>
+        <div className="flex items-center bg-[#090D15] border border-slate-800 rounded-xl p-1 gap-1">
+          <button
+            type="button"
+            onClick={() => onOrientationChange?.('portrait')}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              sheetOrientation === 'portrait'
+                ? 'bg-[#C9A84C] text-slate-950 shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            12×18" Height
+          </button>
+          <button
+            type="button"
+            onClick={() => onOrientationChange?.('landscape')}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              sheetOrientation === 'landscape'
+                ? 'bg-[#C9A84C] text-slate-950 shadow'
+                : 'text-slate-400 hover:text-white'
+            }`}
+          >
+            18×12" Width
+          </button>
+        </div>
       </div>
 
       {/* Unit Switcher */}
