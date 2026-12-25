@@ -37,7 +37,7 @@ export default function App() {
   const [activeGalleryImageId, setActiveGalleryImageId] = useState(null);
   const [galleryApplyMode, setGalleryApplyMode] = useState('background');
   const [galleryTextMode, setGalleryTextMode] = useState('name-only');
-  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 68, boxY: 49, boxWidth: 44 });
+  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 68, boxY: 46, boxWidth: 44 });
 
   // === STICKER SIZE MANAGER STATE ===
   const [sizeUnit, setSizeUnit] = useState('cm');

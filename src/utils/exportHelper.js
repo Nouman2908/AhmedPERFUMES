@@ -27,6 +27,16 @@ function fitFont(ctx, text, maxWidth, startSize, weight = 'bold') {
   return size;
 }
 
+// ── Draw text dead-center vertically using glyph bounding box ───────────────
+function drawCenteredText(ctx, text, cx, cy) {
+  ctx.textBaseline = 'alphabetic';
+  const m = ctx.measureText(text);
+  const ascent = m.actualBoundingBoxAscent ?? 0;
+  const descent = m.actualBoundingBoxDescent ?? 0;
+  const y = ascent || descent ? cy + (ascent - descent) / 2 : cy;
+  ctx.fillText(text, cx, y);
+}
+
 // ── Image loader (fetch → blob, no CORS taint; supports data: URLs directly) ─
 const imageCache = new Map();
 async function loadImage(src) {
@@ -128,12 +138,11 @@ function drawGraphicSticker(ctx, img, tpl, w, h, o) {
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
-  const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, bh * 0.52, 'bold');
+  const nmFS = fitFont(ctx, o.perfumeName, bw * 0.88, bh * 0.44, 'bold');
   ctx.fillStyle = nameColor;
   ctx.font = `bold ${nmFS}px ${FONT}`;
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(o.perfumeName, bx + bw / 2, by + bh / 2);
+  drawCenteredText(ctx, o.perfumeName, bx + bw / 2, by + bh / 2);
 
   // 3) Bottom row
   const line1Y = boY + boH * 0.38;
@@ -293,7 +302,7 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.drawImage(img, 0, 0, w, h);
 
   const boxX = galleryConfig.boxX ?? 68;
-  const boxY = galleryConfig.boxY ?? 49;
+  const boxY = galleryConfig.boxY ?? 46;
   const boxWidth = galleryConfig.boxWidth ?? 44;
   const textMode = galleryConfig.textMode || 'name-only';
 
@@ -305,12 +314,11 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.shadowBlur = 0;
 
   if (textMode === 'full-label') {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, h * 0.19, 'bold');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.145, bw * 0.17), 'bold');
     ctx.fillStyle = '#0A0A0A';
     ctx.font = `bold ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(o.perfumeName, cx, cy - h * 0.08);
+    drawCenteredText(ctx, o.perfumeName, cx, cy - h * 0.08);
 
     const subFS = Math.max(4, h * 0.075);
     const leftX = cx - bw * 0.45;
@@ -321,6 +329,7 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
     ctx.fillStyle = '#111111';
     ctx.font = `bold ${volFS}px ${FONT}`;
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
     ctx.fillText(o.volume, leftX, l1Y);
 
     ctx.textAlign = 'center';
@@ -336,14 +345,13 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
     ctx.fillStyle = '#333333';
     ctx.font = `normal ${orgFS}px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.fillText(orgTxt, cx, cy + h * 0.16);
+    drawCenteredText(ctx, orgTxt, cx, cy + h * 0.16);
   } else {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, h * 0.22, 'bold');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, Math.min(h * 0.16, bw * 0.19), 'bold');
     ctx.fillStyle = '#0A0A0A';
     ctx.font = `bold ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(o.perfumeName, cx, cy);
+    drawCenteredText(ctx, o.perfumeName, cx, cy);
   }
 }
 

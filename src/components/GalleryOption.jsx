@@ -13,7 +13,7 @@ export default function GalleryOption({
   applyMode = 'background', // 'background' | 'overlay'
   textMode = 'name-only', // 'name-only' | 'full-label'
   boxX = 68, // Left/Right %
-  boxY = 49, // Up/Down %
+  boxY = 46, // Up/Down %
   boxWidth = 44, // Box Width %
   onUploadImage,
   onSelectImage,
@@ -194,9 +194,9 @@ export default function GalleryOption({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => onBoxPositionChange({ boxX: 68, boxY: 49, boxWidth: 44 })}
+              onClick={() => onBoxPositionChange({ boxX: 68, boxY: 46, boxWidth: 44 })}
               className={`py-2 px-2.5 rounded-lg border text-xs font-semibold transition ${
-                boxX === 68 && boxY === 49
+                boxX === 68 && boxY === 46
                   ? 'bg-slate-800 border-[#C9A84C] text-[#E6C875]'
                   : 'bg-[#111622] border-slate-800 text-slate-300 hover:border-slate-700'
               }`}

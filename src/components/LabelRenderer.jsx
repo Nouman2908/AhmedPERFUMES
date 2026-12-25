@@ -91,15 +91,17 @@ function CustomGalleryBackgroundLabel({
   price = 'M.R.P. 250/-',
   origin = 'Made in INDIA',
 }) {
-  const { image, textMode = 'name-only', boxX = 68, boxY = 49, boxWidth = 44 } = galleryConfig;
+  const { image, textMode = 'name-only', boxX = 68, boxY = 46, boxWidth = 44 } = galleryConfig;
   const name = (perfumeName || '').trim().toUpperCase();
   const len = name.length;
 
-  let nameFontSize = '15%';
-  if (len > 24) nameFontSize = '7.5%';
-  else if (len > 18) nameFontSize = '9.5%';
-  else if (len > 14) nameFontSize = '11.5%';
-  else if (len > 10) nameFontSize = '13%';
+  // Consistent size using container query height (cqh) so text scales automatically with sticker size
+  const baseCqh = textMode === 'full-label' ? 14 : 15.5;
+  let nameFontSize = `${baseCqh}cqh`;
+  if (len > 22) nameFontSize = `${(baseCqh * 0.56).toFixed(1)}cqh`;
+  else if (len > 17) nameFontSize = `${(baseCqh * 0.68).toFixed(1)}cqh`;
+  else if (len > 13) nameFontSize = `${(baseCqh * 0.80).toFixed(1)}cqh`;
+  else if (len > 10) nameFontSize = `${(baseCqh * 0.90).toFixed(1)}cqh`;
 
   return (
     <div
@@ -111,6 +113,7 @@ function CustomGalleryBackgroundLabel({
         userSelect: 'none',
         backgroundColor: '#FFFFFF',
         fontFamily: 'Arial, Helvetica, sans-serif',
+        containerType: 'size',
       }}
     >
       <img
@@ -152,7 +155,7 @@ function CustomGalleryBackgroundLabel({
             letterSpacing: '0.03em',
             textTransform: 'uppercase',
             textAlign: 'center',
-            lineHeight: 1.1,
+            lineHeight: 1,
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -166,11 +169,11 @@ function CustomGalleryBackgroundLabel({
           <div
             style={{
               width: '100%',
-              marginTop: '4%',
+              marginTop: '4cqh',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: '2px',
+              gap: '2cqh',
             }}
           >
             <div
@@ -178,7 +181,7 @@ function CustomGalleryBackgroundLabel({
                 width: '100%',
                 display: 'flex',
                 justifyContent: 'space-between',
-                fontSize: '10%',
+                fontSize: '8cqh',
                 fontWeight: 700,
                 color: '#111111',
                 lineHeight: 1,
@@ -190,7 +193,7 @@ function CustomGalleryBackgroundLabel({
             </div>
             <div
               style={{
-                fontSize: '8%',
+                fontSize: '6.5cqh',
                 color: '#333333',
                 lineHeight: 1,
                 whiteSpace: 'nowrap',
