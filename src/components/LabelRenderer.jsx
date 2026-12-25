@@ -84,15 +84,165 @@ export const TEMPLATES = [
   ...CLASSIC_TEMPLATES,
 ];
 
-export default function LabelRenderer({ templateId = 'emerald-filigree', ...props }) {
-  // Check if it's one of the 8 graphic templates
-  const graphic = GRAPHIC_TEMPLATES.find((t) => t.id === templateId);
-  if (graphic) {
-    return <GraphicDesignLabel template={graphic} {...props} />;
+function CustomGalleryBackgroundLabel({
+  galleryConfig,
+  perfumeName = 'ROSE VANILLA',
+  volume = '12 ml',
+  price = 'M.R.P. 250/-',
+  origin = 'Made in INDIA',
+}) {
+  const { image, textMode = 'name-only', boxX = 68, boxY = 49, boxWidth = 44 } = galleryConfig;
+  const name = (perfumeName || '').trim().toUpperCase();
+  const len = name.length;
+
+  let nameFontSize = '15%';
+  if (len > 24) nameFontSize = '7.5%';
+  else if (len > 18) nameFontSize = '9.5%';
+  else if (len > 14) nameFontSize = '11.5%';
+  else if (len > 10) nameFontSize = '13%';
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: '100%',
+        overflow: 'hidden',
+        userSelect: 'none',
+        backgroundColor: '#FFFFFF',
+        fontFamily: 'Arial, Helvetica, sans-serif',
+      }}
+    >
+      <img
+        src={image}
+        alt="Custom Label"
+        draggable={false}
+        style={{
+          position: 'absolute',
+          inset: 0,
+          width: '100%',
+          height: '100%',
+          objectFit: 'fill',
+          pointerEvents: 'none',
+          display: 'block',
+        }}
+      />
+
+      {/* Name Box */}
+      <div
+        style={{
+          position: 'absolute',
+          left: `${boxX}%`,
+          top: `${boxY}%`,
+          width: `${boxWidth}%`,
+          transform: 'translate(-50%, -50%)',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          zIndex: 5,
+          pointerEvents: 'none',
+        }}
+      >
+        <span
+          style={{
+            color: '#0A0A0A',
+            fontWeight: 800,
+            fontSize: nameFontSize,
+            letterSpacing: '0.03em',
+            textTransform: 'uppercase',
+            textAlign: 'center',
+            lineHeight: 1.1,
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: '100%',
+          }}
+        >
+          {name || 'PERFUME NAME'}
+        </span>
+
+        {textMode === 'full-label' && (
+          <div
+            style={{
+              width: '100%',
+              marginTop: '4%',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: '2px',
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                display: 'flex',
+                justifyContent: 'space-between',
+                fontSize: '10%',
+                fontWeight: 700,
+                color: '#111111',
+                lineHeight: 1,
+              }}
+            >
+              <span>{volume || '12 ml'}</span>
+              <span>|</span>
+              <span>{price || 'M.R.P. 250/-'}</span>
+            </div>
+            <div
+              style={{
+                fontSize: '8%',
+                color: '#333333',
+                lineHeight: 1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              — {origin || 'Made in INDIA'} —
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export default function LabelRenderer({ templateId = 'emerald-filigree', galleryConfig = null, ...props }) {
+  // Custom uploaded background overrides template background
+  if (galleryConfig?.image && galleryConfig.applyMode === 'background') {
+    return <CustomGalleryBackgroundLabel galleryConfig={galleryConfig} {...props} />;
   }
 
-  // Otherwise check classic vector templates
+  const graphic = GRAPHIC_TEMPLATES.find((t) => t.id === templateId);
   const classic = CLASSIC_TEMPLATES.find((t) => t.id === templateId) || CLASSIC_TEMPLATES[0];
-  const Component = classic.component;
-  return <Component {...props} />;
+  const ClassicComponent = classic.component;
+
+  return (
+    <div style={{ position: 'relative', width: '100%', height: '100%' }}>
+      {graphic ? (
+        <GraphicDesignLabel template={graphic} {...props} />
+      ) : (
+        <ClassicComponent {...props} />
+      )}
+
+      {/* Logo / Overlay mode */}
+      {galleryConfig?.image && galleryConfig.applyMode === 'overlay' && (
+        <img
+          src={galleryConfig.image}
+          alt="Logo Overlay"
+          draggable={false}
+          style={{
+            position: 'absolute',
+            left: `${galleryConfig.boxX ?? 18}%`,
+            top: `${galleryConfig.boxY ?? 50}%`,
+            width: `${Math.min(60, galleryConfig.boxWidth ?? 26)}%`,
+            maxHeight: '75%',
+            transform: 'translate(-50%, -50%)',
+            objectFit: 'contain',
+            pointerEvents: 'none',
+            zIndex: 15,
+            filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.45))',
+          }}
+        />
+      )}
+    </div>
+  );
 }

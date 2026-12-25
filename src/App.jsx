@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Header from './components/Header';
 import TemplateSelector from './components/TemplateSelector';
+import GalleryOption from './components/GalleryOption';
+import StickerSizeManager, { computeOptimalSheetGrid } from './components/StickerSizeManager';
 import MultiPerfumeManager from './components/MultiPerfumeManager';
 import SheetControls from './components/SheetControls';
 import SheetPreview from './components/SheetPreview';
@@ -8,6 +10,7 @@ import NikkahStickerEditor from './components/NikkahStickerEditor';
 import NikkahSheetPreview from './components/NikkahSheetPreview';
 import { exportSheetToPdf, exportSheetToPng, exportSingleLabelToPng } from './utils/exportHelper';
 import { exportNikkahSheetToPdf, exportNikkahSheetToPng, exportNikkahSingleToPng } from './utils/nikkahExportHelper';
+import { initSecurityGuard } from './utils/securityGuard';
 
 const INITIAL_ITEMS = [
   { id: '1', perfumeName: 'ROSE VANILLA', quantity: 21, price: 'M.R.P. 250/-', volume: '12 ml' },
@@ -19,11 +22,31 @@ const INITIAL_ITEMS = [
 ];
 
 export default function App() {
+  useEffect(() => initSecurityGuard(), []);
+
   // === APP MODE: 'perfume' or 'nikkah' ===
   const [appMode, setAppMode] = useState('perfume');
+  // Mobile view switcher ('controls' | 'preview')
+  const [mobileTab, setMobileTab] = useState('controls');
 
   const [selectedTemplateId, setSelectedTemplateId] = useState('emerald-filigree');
   const [perfumeItems, setPerfumeItems] = useState(INITIAL_ITEMS);
+
+  // === GALLERY OPTION STATE ===
+  const [galleryImages, setGalleryImages] = useState([]);
+  const [activeGalleryImageId, setActiveGalleryImageId] = useState(null);
+  const [galleryApplyMode, setGalleryApplyMode] = useState('background');
+  const [galleryTextMode, setGalleryTextMode] = useState('name-only');
+  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 68, boxY: 49, boxWidth: 44 });
+
+  // === STICKER SIZE MANAGER STATE ===
+  const [sizeUnit, setSizeUnit] = useState('cm');
+  const [labelWidthCm, setLabelWidthCm] = useState(5.08);
+  const [labelHeightCm, setLabelHeightCm] = useState(2.16);
+  const [isSizeLocked, setIsSizeLocked] = useState(false);
+  const [sheetOrientation, setSheetOrientation] = useState('portrait');
+  const [sheetWidthMm, setSheetWidthMm] = useState(304.8);
+  const [sheetHeightMm, setSheetHeightMm] = useState(457.2);
 
   // Global Bottle Size & Price customizers
   const [globalPrice, setGlobalPrice] = useState('M.R.P. 250/-');
@@ -53,6 +76,19 @@ export default function App() {
 
   const sheetCapacity = cols * rows;
 
+  const activeGalleryConfig = useMemo(() => {
+    const imgObj = galleryImages.find((g) => g.id === activeGalleryImageId);
+    if (!imgObj) return null;
+    return {
+      image: imgObj.dataUrl,
+      applyMode: galleryApplyMode,
+      textMode: galleryTextMode,
+      boxX: galleryBoxPos.boxX,
+      boxY: galleryBoxPos.boxY,
+      boxWidth: galleryBoxPos.boxWidth,
+    };
+  }, [galleryImages, activeGalleryImageId, galleryApplyMode, galleryTextMode, galleryBoxPos]);
+
   const globalSettings = {
     brandName: globalBrand,
     arabicBrand: globalArabicBrand,
@@ -62,10 +98,76 @@ export default function App() {
     price: globalPrice,
   };
 
+  // === GALLERY HANDLERS ===
+  const handleUploadGalleryImage = (newImg) => {
+    setGalleryImages((prev) => [newImg, ...prev]);
+    setActiveGalleryImageId(newImg.id);
+  };
+
+  const handleReplaceGalleryImage = (id, dataUrl, name) => {
+    setGalleryImages((prev) =>
+      prev.map((img) => (img.id === id ? { ...img, dataUrl, name: name || img.name } : img))
+    );
+  };
+
+  const handleDeleteGalleryImage = (id) => {
+    setGalleryImages((prev) => prev.filter((img) => img.id !== id));
+    if (activeGalleryImageId === id) {
+      setActiveGalleryImageId(null);
+    }
+  };
+
+  // === STICKER SIZE MANAGER HANDLERS ===
+  const handleStickerSizeChange = (nextWcm, nextHcm) => {
+    setLabelWidthCm(nextWcm);
+    setLabelHeightCm(nextHcm);
+    const grid = computeOptimalSheetGrid(nextWcm, nextHcm, gapXMm, gapYMm);
+    setCols(grid.cols);
+    setRows(grid.rows);
+    setSheetOrientation(grid.orientation);
+    setSheetWidthMm(grid.sheetWmm);
+    setSheetHeightMm(grid.sheetHmm);
+    setPresetId('custom');
+  };
+
+  const handleSelectBottlePreset = (preset) => {
+    setLabelWidthCm(preset.widthCm);
+    setLabelHeightCm(preset.heightCm);
+    setCols(preset.cols);
+    setRows(preset.rows);
+    setSheetOrientation(preset.orientation);
+    if (preset.orientation === 'landscape') {
+      setSheetWidthMm(457.2);
+      setSheetHeightMm(304.8);
+    } else {
+      setSheetWidthMm(304.8);
+      setSheetHeightMm(457.2);
+    }
+    setPresetId(preset.id);
+  };
+
+  const handleResetDefaultSize = () => {
+    setLabelWidthCm(5.08);
+    setLabelHeightCm(2.16);
+    setCols(6);
+    setRows(21);
+    setSheetOrientation('portrait');
+    setSheetWidthMm(304.8);
+    setSheetHeightMm(457.2);
+    setPresetId('6x21');
+    setGapXMm(0);
+    setGapYMm(0);
+  };
+
   const handlePresetChange = (preset) => {
     setPresetId(preset.id);
     setCols(preset.cols);
     setRows(preset.rows);
+    setSheetOrientation('portrait');
+    setSheetWidthMm(304.8);
+    setSheetHeightMm(457.2);
+    setLabelWidthCm(+(30.48 / preset.cols).toFixed(2));
+    setLabelHeightCm(+(45.72 / preset.rows).toFixed(2));
   };
 
   const handleGlobalConfigChange = (field, value) => {
@@ -84,10 +186,13 @@ export default function App() {
         globalSettings,
         cols,
         rows,
-        gapXMm: gapXMm,
-        gapYMm: gapYMm,
+        gapXMm,
+        gapYMm,
+        sheetWidthMm,
+        sheetHeightMm,
         templateId: selectedTemplateId,
-        filename: `Ahmed_Perfumes_${selectedTemplateId}_12x18.pdf`,
+        galleryConfig: activeGalleryConfig,
+        filename: `Ahmed_Perfumes_${selectedTemplateId}_${cols}x${rows}.pdf`,
       });
     } finally {
       setIsExporting(false);
@@ -102,10 +207,13 @@ export default function App() {
         globalSettings,
         cols,
         rows,
-        gapXMm: Math.max(0.5, gapXMm),
-        gapYMm: Math.max(0.5, gapYMm),
+        gapXMm,
+        gapYMm,
+        sheetWidthMm,
+        sheetHeightMm,
         templateId: selectedTemplateId,
-        filename: `Ahmed_Perfumes_${selectedTemplateId}_Sheet.png`,
+        galleryConfig: activeGalleryConfig,
+        filename: `Ahmed_Perfumes_${selectedTemplateId}_${cols}x${rows}_Sheet.png`,
       });
     } finally {
       setIsExporting(false);
@@ -119,6 +227,9 @@ export default function App() {
         perfumeItems,
         globalSettings,
         templateId: selectedTemplateId,
+        galleryConfig: activeGalleryConfig,
+        labelWidthCm,
+        labelHeightCm,
         filename: `Ahmed_Perfumes_${selectedTemplateId}_Label.png`,
       });
     } finally {
@@ -172,7 +283,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans">
+    <div className="min-h-screen flex flex-col bg-[#0B0F17] text-slate-100 font-sans select-none" data-protected="true">
       <Header
         onExportPdf={appMode === 'perfume' ? handleExportPdf : handleNikkahExportPdf}
         onExportSheetPng={appMode === 'perfume' ? handleExportSheetPng : handleNikkahExportPng}
@@ -182,38 +293,68 @@ export default function App() {
         appMode={appMode}
       />
 
-      {/* === STUDIO CATEGORY NAVIGATION === */}
-      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-5">
-        <div className="flex items-center gap-1.5 bg-[#111622] border border-slate-800 rounded-xl p-1 w-fit shadow-md">
+      {/* === STUDIO CATEGORY NAVIGATION & MOBILE TABS === */}
+      <div className="max-w-7xl w-full mx-auto px-3 sm:px-6 pt-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 bg-[#111622] border border-slate-800 rounded-xl p-1 w-fit shadow-md">
+            <button
+              type="button"
+              onClick={() => setAppMode('perfume')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                appMode === 'perfume'
+                  ? 'bg-[#C9A84C] text-slate-950 shadow-md font-extrabold'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              }`}
+            >
+              <span>Perfume Bottle Labels</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                appMode === 'perfume' ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+              }`}>
+                {sheetCapacity}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAppMode('nikkah')}
+              className={`px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
+                appMode === 'nikkah'
+                  ? 'bg-[#C9A84C] text-slate-950 shadow-md font-extrabold'
+                  : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+              }`}
+            >
+              <span>Nikkah Pouch Stickers</span>
+              <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
+                appMode === 'nikkah' ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
+              }`}>
+                104
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile View Switcher (Hidden on Desktop lg+) */}
+        <div className="grid grid-cols-2 gap-1.5 bg-[#111622] border border-slate-800 rounded-xl p-1 lg:hidden">
           <button
-            onClick={() => setAppMode('perfume')}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
-              appMode === 'perfume'
-                ? 'bg-[#C9A84C] text-slate-950 shadow-md font-extrabold'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            type="button"
+            onClick={() => setMobileTab('controls')}
+            className={`py-2 rounded-lg text-xs font-bold transition ${
+              mobileTab === 'controls'
+                ? 'bg-[#C9A84C] text-slate-950 shadow'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span>Perfume Bottle Labels</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              appMode === 'perfume' ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
-            }`}>
-              126
-            </span>
+            Controls & Templates
           </button>
           <button
-            onClick={() => setAppMode('nikkah')}
-            className={`px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${
-              appMode === 'nikkah'
-                ? 'bg-[#C9A84C] text-slate-950 shadow-md font-extrabold'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            type="button"
+            onClick={() => setMobileTab('preview')}
+            className={`py-2 rounded-lg text-xs font-bold transition ${
+              mobileTab === 'preview'
+                ? 'bg-[#C9A84C] text-slate-950 shadow'
+                : 'text-slate-400 hover:text-white'
             }`}
           >
-            <span>Nikkah Pouch Stickers</span>
-            <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono ${
-              appMode === 'nikkah' ? 'bg-slate-950/20 text-slate-950 font-bold' : 'bg-slate-800 text-slate-400'
-            }`}>
-              104
-            </span>
+            Live Preview
           </button>
         </div>
       </div>
@@ -222,11 +363,43 @@ export default function App() {
       {appMode === 'perfume' && (
         <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Controls & Template Selection */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className={`lg:col-span-5 space-y-5 ${mobileTab === 'controls' ? 'block' : 'hidden lg:block'}`}>
             {/* Template Gallery */}
             <TemplateSelector
               selectedTemplateId={selectedTemplateId}
               onSelectTemplate={setSelectedTemplateId}
+            />
+
+            {/* Upload from Gallery Option */}
+            <GalleryOption
+              galleryImages={galleryImages}
+              activeImageId={activeGalleryImageId}
+              applyMode={galleryApplyMode}
+              textMode={galleryTextMode}
+              boxX={galleryBoxPos.boxX}
+              boxY={galleryBoxPos.boxY}
+              boxWidth={galleryBoxPos.boxWidth}
+              onUploadImage={handleUploadGalleryImage}
+              onSelectImage={setActiveGalleryImageId}
+              onReplaceImage={handleReplaceGalleryImage}
+              onDeleteImage={handleDeleteGalleryImage}
+              onRemoveFromSticker={() => setActiveGalleryImageId(null)}
+              onApplyModeChange={setGalleryApplyMode}
+              onTextModeChange={setGalleryTextMode}
+              onBoxPositionChange={setGalleryBoxPos}
+            />
+
+            {/* Custom Sticker Size Manager */}
+            <StickerSizeManager
+              unit={sizeUnit}
+              labelWidthCm={labelWidthCm}
+              labelHeightCm={labelHeightCm}
+              isLocked={isSizeLocked}
+              onUnitChange={setSizeUnit}
+              onSizeChange={handleStickerSizeChange}
+              onToggleLock={() => setIsSizeLocked((prev) => !prev)}
+              onSelectPreset={handleSelectBottlePreset}
+              onResetDefault={handleResetDefaultSize}
             />
 
             {/* Perfume Items & Bottle Size / Price customizer */}
@@ -261,10 +434,11 @@ export default function App() {
           </div>
 
           {/* Right: Live Preview */}
-          <div className="lg:col-span-7">
+          <div className={`lg:col-span-7 ${mobileTab === 'preview' ? 'block' : 'hidden lg:block'}`}>
             <SheetPreview
               perfumeItems={perfumeItems}
               selectedTemplateId={selectedTemplateId}
+              galleryConfig={activeGalleryConfig}
               globalBrand={globalBrand}
               globalArabicBrand={globalArabicBrand}
               globalTagline={globalTagline}
@@ -273,6 +447,9 @@ export default function App() {
               rows={rows}
               gapXMm={gapXMm}
               gapYMm={gapYMm}
+              labelWidthCm={labelWidthCm}
+              labelHeightCm={labelHeightCm}
+              sheetOrientation={sheetOrientation}
             />
           </div>
         </main>
@@ -282,7 +459,7 @@ export default function App() {
       {appMode === 'nikkah' && (
         <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left: Nikkah Sticker Controls */}
-          <div className="lg:col-span-5 space-y-5">
+          <div className={`lg:col-span-5 space-y-5 ${mobileTab === 'controls' ? 'block' : 'hidden lg:block'}`}>
             <NikkahStickerEditor
               groomInitial={groomInitial}
               brideInitial={brideInitial}
@@ -298,7 +475,7 @@ export default function App() {
           </div>
 
           {/* Right: Nikkah Sticker Preview */}
-          <div className="lg:col-span-7">
+          <div className={`lg:col-span-7 ${mobileTab === 'preview' ? 'block' : 'hidden lg:block'}`}>
             <NikkahSheetPreview
               groomInitial={groomInitial}
               brideInitial={brideInitial}
@@ -312,6 +489,11 @@ export default function App() {
           </div>
         </main>
       )}
+
+      {/* Copyright & Legal Notice Footer */}
+      <footer className="border-t border-slate-800/80 bg-[#090D15] py-3 px-4 text-center text-[11px] text-slate-500">
+        © {new Date().getFullYear()} <strong className="text-[#C9A84C]">Ahmed Perfumes Studio</strong>. All Rights Reserved. Proprietary design &amp; print layout system — unauthorized copying, cloning, or automated modification prohibited.
+      </footer>
     </div>
   );
 }

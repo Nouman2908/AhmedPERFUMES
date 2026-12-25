@@ -27,10 +27,21 @@ function fitFont(ctx, text, maxWidth, startSize, weight = 'bold') {
   return size;
 }
 
-// ── Image loader (fetch → blob, no CORS taint) ──────────────────────────────
+// ── Image loader (fetch → blob, no CORS taint; supports data: URLs directly) ─
 const imageCache = new Map();
 async function loadImage(src) {
   if (imageCache.has(src)) return imageCache.get(src);
+  if (src.startsWith('data:')) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        imageCache.set(src, img);
+        resolve(img);
+      };
+      img.onerror = () => reject(new Error('Custom image decode failed'));
+      img.src = src;
+    });
+  }
   const resp = await fetch(src);
   if (!resp.ok) throw new Error(`Cannot load ${src}`);
   const blobUrl = URL.createObjectURL(await resp.blob());
@@ -277,34 +288,122 @@ function drawClassicSticker(ctx, w, h, o, themeId) {
   ctx.fillText(o.origin, RX + RW / 2, l2);
 }
 
+// ── CUSTOM GALLERY BACKGROUND sticker ─────────────────────────────────────────
+function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
+  ctx.drawImage(img, 0, 0, w, h);
+
+  const boxX = galleryConfig.boxX ?? 68;
+  const boxY = galleryConfig.boxY ?? 49;
+  const boxWidth = galleryConfig.boxWidth ?? 44;
+  const textMode = galleryConfig.textMode || 'name-only';
+
+  const cx = (w * boxX) / 100;
+  const cy = (h * boxY) / 100;
+  const bw = (w * boxWidth) / 100;
+
+  ctx.shadowColor = 'transparent';
+  ctx.shadowBlur = 0;
+
+  if (textMode === 'full-label') {
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, h * 0.19, 'bold');
+    ctx.fillStyle = '#0A0A0A';
+    ctx.font = `bold ${nmFS}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(o.perfumeName, cx, cy - h * 0.08);
+
+    const subFS = Math.max(4, h * 0.075);
+    const leftX = cx - bw * 0.45;
+    const rightX = cx + bw * 0.45;
+    const l1Y = cy + h * 0.06;
+
+    const volFS = fitFont(ctx, o.volume, bw * 0.36, subFS, 'bold');
+    ctx.fillStyle = '#111111';
+    ctx.font = `bold ${volFS}px ${FONT}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(o.volume, leftX, l1Y);
+
+    ctx.textAlign = 'center';
+    ctx.fillText('|', cx, l1Y);
+
+    const prFS = fitFont(ctx, o.price, bw * 0.46, subFS, 'bold');
+    ctx.font = `bold ${prFS}px ${FONT}`;
+    ctx.textAlign = 'right';
+    ctx.fillText(o.price, rightX, l1Y);
+
+    const orgTxt = `\u2014 ${o.origin} \u2014`;
+    const orgFS = fitFont(ctx, orgTxt, bw * 0.9, h * 0.06, 'normal');
+    ctx.fillStyle = '#333333';
+    ctx.font = `normal ${orgFS}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(orgTxt, cx, cy + h * 0.16);
+  } else {
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, h * 0.22, 'bold');
+    ctx.fillStyle = '#0A0A0A';
+    ctx.font = `bold ${nmFS}px ${FONT}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(o.perfumeName, cx, cy);
+  }
+}
+
 // ── Render ONE sticker canvas ───────────────────────────────────────────────
-function renderSticker(o, tpl, img, wPx, hPx, templateId) {
+function renderSticker(o, tpl, img, wPx, hPx, templateId, galleryConfig = null, galleryImg = null) {
   const c = document.createElement('canvas');
   c.width = wPx;
   c.height = hPx;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
-  if (tpl && img) drawGraphicSticker(ctx, img, tpl, wPx, hPx, o);
-  else drawClassicSticker(ctx, wPx, hPx, o, templateId);
+
+  if (galleryImg && galleryConfig?.applyMode === 'background') {
+    drawGalleryBackgroundSticker(ctx, galleryImg, wPx, hPx, o, galleryConfig);
+  } else {
+    if (tpl && img) drawGraphicSticker(ctx, img, tpl, wPx, hPx, o);
+    else drawClassicSticker(ctx, wPx, hPx, o, templateId);
+
+    // Optional Logo / Overlay
+    if (galleryImg && galleryConfig?.applyMode === 'overlay') {
+      const boxX = galleryConfig.boxX ?? 18;
+      const boxY = galleryConfig.boxY ?? 50;
+      const boxWidth = Math.min(60, galleryConfig.boxWidth ?? 26);
+      const maxW = (wPx * boxWidth) / 100;
+      const maxH = hPx * 0.75;
+      const ratio = galleryImg.width / galleryImg.height || 1;
+      let drawW = maxW;
+      let drawH = drawW / ratio;
+      if (drawH > maxH) {
+        drawH = maxH;
+        drawW = drawH * ratio;
+      }
+      const dx = (wPx * boxX) / 100 - drawW / 2;
+      const dy = (hPx * boxY) / 100 - drawH / 2;
+      ctx.drawImage(galleryImg, dx, dy, drawW, drawH);
+    }
+  }
   return c;
 }
 
-async function prepare(templateId) {
+async function prepare(templateId, galleryConfig = null) {
   if (document.fonts?.ready) await document.fonts.ready;
   const tpl = GRAPHIC_TEMPLATES.find((t) => t.id === templateId) || null;
   let img = null;
-  if (tpl) {
+  if (tpl && !(galleryConfig?.image && galleryConfig.applyMode === 'background')) {
     try { img = await loadImage(tpl.image); }
     catch (err) { console.warn('Artwork failed, using classic fallback:', err); }
   }
-  return { tpl: img ? tpl : null, img };
+  let galleryImg = null;
+  if (galleryConfig?.image) {
+    try { galleryImg = await loadImage(galleryConfig.image); }
+    catch (err) { console.warn('Gallery image load failed:', err); }
+  }
+  return { tpl: img ? tpl : null, img, galleryImg };
 }
 
-function layout({ cols, rows, gapXMm = 0, gapYMm = 0, marginMm = 0 }) {
+function layout({ cols, rows, gapXMm = 0, gapYMm = 0, marginMm = 0, sheetWidthMm = SHEET_W_MM, sheetHeightMm = SHEET_H_MM }) {
   return {
-    sWmm: (SHEET_W_MM - 2 * marginMm - gapXMm * (cols - 1)) / cols,
-    sHmm: (SHEET_H_MM - 2 * marginMm - gapYMm * (rows - 1)) / rows,
+    sWmm: (sheetWidthMm - 2 * marginMm - gapXMm * (cols - 1)) / cols,
+    sHmm: (sheetHeightMm - 2 * marginMm - gapYMm * (rows - 1)) / rows,
   };
 }
 
@@ -333,16 +432,18 @@ function dl(blob, name) {
 
 export async function exportSheetToPdf({
   perfumeItems, globalSettings, cols, rows, gapXMm = 0, gapYMm = 0, marginMm = 0,
-  templateId, filename,
+  sheetWidthMm = SHEET_W_MM, sheetHeightMm = SHEET_H_MM,
+  templateId, galleryConfig = null, filename,
 }) {
   try {
     const list = buildList(perfumeItems, globalSettings);
     if (!checkCapacity(list, cols * rows)) return;
-    const { tpl, img } = await prepare(templateId);
-    const { sWmm, sHmm } = layout({ cols, rows, gapXMm, gapYMm, marginMm });
+    const { tpl, img, galleryImg } = await prepare(templateId, galleryConfig);
+    const { sWmm, sHmm } = layout({ cols, rows, gapXMm, gapYMm, marginMm, sheetWidthMm, sheetHeightMm });
     const wPx = mmToPx(sWmm, PDF_DPI), hPx = mmToPx(sHmm, PDF_DPI);
 
-    const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [SHEET_W_MM, SHEET_H_MM], compress: true });
+    const orientation = sheetWidthMm > sheetHeightMm ? 'landscape' : 'portrait';
+    const pdf = new jsPDF({ orientation, unit: 'mm', format: [sheetWidthMm, sheetHeightMm], compress: true });
     const cache = new Map();
 
     const total = Math.min(list.length, cols * rows);
@@ -350,7 +451,7 @@ export async function exportSheetToPdf({
       const o = list[i];
       const key = stickerKey(o);
       if (!cache.has(key)) {
-        const c = renderSticker(o, tpl, img, wPx, hPx, templateId);
+        const c = renderSticker(o, tpl, img, wPx, hPx, templateId, galleryConfig, galleryImg);
         cache.set(key, c.toDataURL('image/jpeg', 0.95));
         // yield so the browser does not freeze
         await new Promise((r) => setTimeout(r, 0));
@@ -372,15 +473,16 @@ export async function exportSheetToPdf({
 
 export async function exportSheetToPng({
   perfumeItems, globalSettings, cols, rows, gapXMm = 0, gapYMm = 0, marginMm = 0,
-  templateId, filename,
+  sheetWidthMm = SHEET_W_MM, sheetHeightMm = SHEET_H_MM,
+  templateId, galleryConfig = null, filename,
 }) {
   try {
     const list = buildList(perfumeItems, globalSettings);
     if (!checkCapacity(list, cols * rows)) return;
-    const { tpl, img } = await prepare(templateId);
-    const { sWmm, sHmm } = layout({ cols, rows, gapXMm, gapYMm, marginMm });
+    const { tpl, img, galleryImg } = await prepare(templateId, galleryConfig);
+    const { sWmm, sHmm } = layout({ cols, rows, gapXMm, gapYMm, marginMm, sheetWidthMm, sheetHeightMm });
 
-    const CW = mmToPx(SHEET_W_MM, PNG_DPI), CH = mmToPx(SHEET_H_MM, PNG_DPI);
+    const CW = mmToPx(sheetWidthMm, PNG_DPI), CH = mmToPx(sheetHeightMm, PNG_DPI);
     const canvas = document.createElement('canvas');
     canvas.width = CW;
     canvas.height = CH;
@@ -396,7 +498,7 @@ export async function exportSheetToPng({
     for (let i = 0; i < total; i++) {
       const o = list[i];
       const key = stickerKey(o);
-      if (!cache.has(key)) cache.set(key, renderSticker(o, tpl, img, wPx, hPx, templateId));
+      if (!cache.has(key)) cache.set(key, renderSticker(o, tpl, img, wPx, hPx, templateId, galleryConfig, galleryImg));
       const col = i % cols, row = Math.floor(i / cols);
       ctx.drawImage(
         cache.get(key),
@@ -413,15 +515,17 @@ export async function exportSheetToPng({
 }
 
 export async function exportSingleLabelToPng({
-  perfumeItems, globalSettings, templateId, filename, itemIndex = 0,
+  perfumeItems, globalSettings, templateId, galleryConfig = null, filename, itemIndex = 0,
+  labelWidthCm = 5.08, labelHeightCm = 2.16,
 }) {
   try {
-    const { tpl, img } = await prepare(templateId);
+    const { tpl, img, galleryImg } = await prepare(templateId, galleryConfig);
     const item = perfumeItems[itemIndex] || perfumeItems[0] || {};
     const o = buildList([{ ...item, quantity: 1 }], globalSettings)[0];
     const W = 2400;
-    const H = img ? Math.round(W * (img.height / img.width)) : Math.round(W * 0.4286);
-    const c = renderSticker(o, tpl, img, W, H, templateId);
+    const aspect = labelHeightCm && labelWidthCm ? labelHeightCm / labelWidthCm : (img ? img.height / img.width : 0.4286);
+    const H = Math.round(W * aspect);
+    const c = renderSticker(o, tpl, img, W, H, templateId, galleryConfig, galleryImg);
     c.toBlob((b) => dl(b, filename || 'Ahmed_Label.png'), 'image/png');
   } catch (e) {
     console.error('Label PNG export failed:', e);
