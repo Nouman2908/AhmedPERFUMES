@@ -146,19 +146,41 @@ export default function App() {
   const handleSelectBottlePreset = (preset) => {
     setLabelWidthCm(preset.widthCm);
     setLabelHeightCm(preset.heightCm);
-    if (preset.cols && preset.rows && sheetOrientation === 'portrait') {
+    const targetOrientation = preset.orientation || sheetOrientation;
+    if (preset.orientation) {
+      setSheetOrientation(preset.orientation);
+    }
+    if (preset.gapXMm !== undefined) setGapXMm(preset.gapXMm);
+    if (preset.gapYMm !== undefined) setGapYMm(preset.gapYMm);
+
+    if (preset.cols && preset.rows) {
       setCols(preset.cols);
       setRows(preset.rows);
-      setSheetWidthMm(304.8);
-      setSheetHeightMm(457.2);
+      setSheetWidthMm(targetOrientation === 'landscape' ? 457.2 : 304.8);
+      setSheetHeightMm(targetOrientation === 'landscape' ? 304.8 : 457.2);
     } else {
-      const grid = computeOptimalSheetGrid(preset.widthCm, preset.heightCm, gapXMm, gapYMm, sheetOrientation);
+      const grid = computeOptimalSheetGrid(preset.widthCm, preset.heightCm, gapXMm, gapYMm, targetOrientation);
       setCols(grid.cols);
       setRows(grid.rows);
       setSheetWidthMm(grid.sheetWmm);
       setSheetHeightMm(grid.sheetHmm);
     }
     setPresetId(preset.id);
+  };
+
+  const handleDailyNeedPreset = () => {
+    setAppMode('perfume');
+    setSelectedTemplateId('ahmed-royal-ivory');
+    setLabelWidthCm(6.2);
+    setLabelHeightCm(2.7);
+    setCols(7);
+    setRows(11);
+    setSheetOrientation('landscape');
+    setSheetWidthMm(457.2);
+    setSheetHeightMm(304.8);
+    setGapXMm(2.5);
+    setGapYMm(0.5);
+    setPresetId('daily-7x11');
   };
 
   const handleResetDefaultSize = () => {
@@ -345,6 +367,24 @@ export default function App() {
               </span>
             </button>
           </div>
+
+          {/* One-Tap Daily Need Tag */}
+          <button
+            type="button"
+            onClick={handleDailyNeedPreset}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-all flex items-center gap-2 shadow-md active:scale-95 ${
+              presetId === 'daily-7x11' && appMode === 'perfume'
+                ? 'bg-[#C9A84C]/20 border-[#C9A84C] text-[#E6C875] ring-1 ring-[#C9A84C]/50'
+                : 'bg-[#111622] border-slate-700 text-slate-200 hover:border-[#C9A84C] hover:text-[#E6C875]'
+            }`}
+            title="Apply Daily Need: 12×18 sheet, 7×11 = 77 stickers, 6.20×2.70 cm"
+          >
+            <span className="text-[#C9A84C]">★</span>
+            <span>Daily Need: 7×11</span>
+            <span className="text-[10px] font-mono bg-[#090D15] border border-slate-700 px-1.5 py-0.5 rounded text-[#C9A84C]">
+              6.2×2.7 cm
+            </span>
+          </button>
         </div>
 
         {/* Mobile View Switcher (Hidden on Desktop lg+) */}
