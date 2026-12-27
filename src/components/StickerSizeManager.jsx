@@ -2,7 +2,7 @@ import React from 'react';
 import { Maximize2, RotateCcw, Lock, Unlock, Minus, Plus } from 'lucide-react';
 
 export const BOTTLE_SIZE_PRESETS = [
-  { id: 'daily-7x11', widthCm: 6.2, heightCm: 2.7, subtitle: 'Daily Need • 7×11 = 77', cols: 7, rows: 11, orientation: 'landscape', gapXMm: 2.5, gapYMm: 0.5 },
+  { id: 'daily-7x11', widthCm: 6.2, heightCm: 2.7, subtitle: 'Daily Need • 7×11 = 77', cols: 7, rows: 11, orientation: 'portrait', gapXMm: 0, gapYMm: 0 },
   { id: '126-fit', widthCm: 5.08, heightCm: 2.16, subtitle: '126 Sheet Fit (6×21)', cols: 6, rows: 21, orientation: 'portrait', gapXMm: 0, gapYMm: 0 },
   { id: '6-8ml-attar', widthCm: 6.35, heightCm: 2.54, subtitle: '6–8 ml Attar' },
   { id: '25ml-bottle', widthCm: 7.62, heightCm: 3.81, subtitle: '25 ml Bottle' },

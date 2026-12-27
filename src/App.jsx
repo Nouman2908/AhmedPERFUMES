@@ -175,11 +175,11 @@ export default function App() {
     setLabelHeightCm(2.7);
     setCols(7);
     setRows(11);
-    setSheetOrientation('landscape');
-    setSheetWidthMm(457.2);
-    setSheetHeightMm(304.8);
-    setGapXMm(2.5);
-    setGapYMm(0.5);
+    setSheetOrientation('portrait');
+    setSheetWidthMm(304.8);
+    setSheetHeightMm(457.2);
+    setGapXMm(0);
+    setGapYMm(0);
     setPresetId('daily-7x11');
   };
 
