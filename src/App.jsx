@@ -37,9 +37,9 @@ export default function App() {
   const [activeGalleryImageId, setActiveGalleryImageId] = useState(null);
   const [galleryApplyMode, setGalleryApplyMode] = useState('background');
   const [galleryTextMode, setGalleryTextMode] = useState('name-only');
-  const [galleryTextColor, setGalleryTextColor] = useState('#000000');
-  const [galleryFontScale, setGalleryFontScale] = useState(1.1);
-  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 67, boxY: 46, boxWidth: 50 });
+  const [galleryTextColor, setGalleryTextColor] = useState('#1F242D');
+  const [galleryFontScale, setGalleryFontScale] = useState(1.0);
+  const [galleryBoxPos, setGalleryBoxPos] = useState({ boxX: 70, boxY: 43.5, boxWidth: 51 });
 
   // === STICKER SIZE MANAGER STATE ===
   const [sizeUnit, setSizeUnit] = useState('cm');

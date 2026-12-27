@@ -70,6 +70,24 @@ export const GRAPHIC_TEMPLATES = [
     boxBounds: { left: 40.5, top: 33, width: 56, height: 31 },
     bottomBounds: { left: 39.5, top: 68.5, width: 57.5, height: 27 },
   },
+  {
+    id: 'ahmed-royal-ivory',
+    name: 'Ahmed Royal Ivory & Gold',
+    subtitle: 'Classic White & Gold Crest',
+    badge: 'New',
+    image: '/designs/ahmed-royal-ivory.jpg',
+    bgColor: '#FFFFFF',
+    nameTextColor: '#1F242D',
+    nameFontWeight: 700,
+    nameShadow: 'none',
+    priceColor: '#1F242D',
+    volumeColor: '#1F242D',
+    originColor: '#1F242D',
+    coverBakedText: false,
+    nameOnly: true,
+    boxBounds: { left: 44, top: 28.5, width: 52, height: 30 },
+    bottomBounds: { left: 44, top: 65, width: 52, height: 28 },
+  },
 ];
 
 export const CLASSIC_TEMPLATES = [
@@ -94,22 +112,22 @@ function CustomGalleryBackgroundLabel({
   const {
     image,
     textMode = 'name-only',
-    textColor = '#000000',
-    fontScale = 1.1,
-    boxX = 67,
-    boxY = 46,
-    boxWidth = 50,
+    textColor = '#1F242D',
+    fontScale = 1.0,
+    boxX = 70,
+    boxY = 43.5,
+    boxWidth = 51,
   } = galleryConfig;
   const name = (perfumeName || '').trim().toUpperCase();
   const len = name.length;
 
-  // Consistent bold size using container query height (cqh) so text scales automatically with sticker size
-  const baseCqh = (textMode === 'full-label' ? 15.5 : 18) * fontScale;
+  // Consistent size using container query height (cqh) so text scales automatically with sticker size
+  const baseCqh = (textMode === 'full-label' ? 14 : 15.5) * fontScale;
   let nameFontSize = `${baseCqh.toFixed(1)}cqh`;
   if (len > 22) nameFontSize = `${(baseCqh * 0.56).toFixed(1)}cqh`;
-  else if (len > 17) nameFontSize = `${(baseCqh * 0.70).toFixed(1)}cqh`;
-  else if (len > 13) nameFontSize = `${(baseCqh * 0.82).toFixed(1)}cqh`;
-  else if (len > 10) nameFontSize = `${(baseCqh * 0.92).toFixed(1)}cqh`;
+  else if (len > 17) nameFontSize = `${(baseCqh * 0.68).toFixed(1)}cqh`;
+  else if (len > 13) nameFontSize = `${(baseCqh * 0.80).toFixed(1)}cqh`;
+  else if (len > 10) nameFontSize = `${(baseCqh * 0.90).toFixed(1)}cqh`;
 
   return (
     <div
@@ -158,7 +176,7 @@ function CustomGalleryBackgroundLabel({
         <span
           style={{
             color: textColor,
-            fontWeight: 900,
+            fontWeight: 700,
             fontSize: nameFontSize,
             letterSpacing: '0.03em',
             textTransform: 'uppercase',

@@ -134,15 +134,17 @@ function drawGraphicSticker(ctx, img, tpl, w, h, o) {
 
   // 2) Perfume name — pick readable colour from the badge itself
   const badge = avgColor(ctx, bx + bw * 0.1, by + bh * 0.1, bw * 0.8, bh * 0.8);
-  const nameColor = luma(badge) > 140 ? '#0A0A0A' : (tpl.nameTextColor || '#FDE495');
+  const nameColor = luma(badge) > 140 ? '#1F242D' : (tpl.nameTextColor || '#FDE495');
 
   ctx.shadowColor = 'transparent';
   ctx.shadowBlur = 0;
-  const nmFS = fitFont(ctx, o.perfumeName, bw * 0.88, bh * 0.44, 'bold');
+  const nmFS = fitFont(ctx, o.perfumeName, bw * 0.9, bh * 0.44, '700');
   ctx.fillStyle = nameColor;
-  ctx.font = `bold ${nmFS}px ${FONT}`;
+  ctx.font = `700 ${nmFS}px ${FONT}`;
   ctx.textAlign = 'center';
   drawCenteredText(ctx, o.perfumeName, bx + bw / 2, by + bh / 2);
+
+  if (tpl.nameOnly) return;
 
   // 3) Bottom row
   const line1Y = boY + boH * 0.38;
@@ -301,12 +303,12 @@ function drawClassicSticker(ctx, w, h, o, themeId) {
 function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.drawImage(img, 0, 0, w, h);
 
-  const boxX = galleryConfig.boxX ?? 67;
-  const boxY = galleryConfig.boxY ?? 46;
-  const boxWidth = galleryConfig.boxWidth ?? 50;
+  const boxX = galleryConfig.boxX ?? 70;
+  const boxY = galleryConfig.boxY ?? 43.5;
+  const boxWidth = galleryConfig.boxWidth ?? 51;
   const textMode = galleryConfig.textMode || 'name-only';
-  const textColor = galleryConfig.textColor || '#000000';
-  const fontScale = galleryConfig.fontScale ?? 1.1;
+  const textColor = galleryConfig.textColor || '#1F242D';
+  const fontScale = galleryConfig.fontScale ?? 1.0;
 
   const cx = (w * boxX) / 100;
   const cy = (h * boxY) / 100;
@@ -316,20 +318,20 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
   ctx.shadowBlur = 0;
 
   if (textMode === 'full-label') {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.94, Math.min(h * 0.17, bw * 0.21) * fontScale, '900');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, Math.min(h * 0.15, bw * 0.18) * fontScale, '700');
     ctx.fillStyle = textColor;
-    ctx.font = `900 ${nmFS}px ${FONT}`;
+    ctx.font = `700 ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy - h * 0.08);
 
-    const subFS = Math.max(4, h * 0.08);
+    const subFS = Math.max(4, h * 0.078);
     const leftX = cx - bw * 0.45;
     const rightX = cx + bw * 0.45;
     const l1Y = cy + h * 0.06;
 
-    const volFS = fitFont(ctx, o.volume, bw * 0.36, subFS, 'bold');
-    ctx.fillStyle = '#000000';
-    ctx.font = `bold ${volFS}px ${FONT}`;
+    const volFS = fitFont(ctx, o.volume, bw * 0.36, subFS, '700');
+    ctx.fillStyle = '#1F242D';
+    ctx.font = `700 ${volFS}px ${FONT}`;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(o.volume, leftX, l1Y);
@@ -337,21 +339,21 @@ function drawGalleryBackgroundSticker(ctx, img, w, h, o, galleryConfig) {
     ctx.textAlign = 'center';
     ctx.fillText('|', cx, l1Y);
 
-    const prFS = fitFont(ctx, o.price, bw * 0.46, subFS, 'bold');
-    ctx.font = `bold ${prFS}px ${FONT}`;
+    const prFS = fitFont(ctx, o.price, bw * 0.46, subFS, '700');
+    ctx.font = `700 ${prFS}px ${FONT}`;
     ctx.textAlign = 'right';
     ctx.fillText(o.price, rightX, l1Y);
 
     const orgTxt = `\u2014 ${o.origin} \u2014`;
-    const orgFS = fitFont(ctx, orgTxt, bw * 0.9, h * 0.065, 'bold');
-    ctx.fillStyle = '#222222';
-    ctx.font = `bold ${orgFS}px ${FONT}`;
+    const orgFS = fitFont(ctx, orgTxt, bw * 0.9, h * 0.062, '600');
+    ctx.fillStyle = '#333333';
+    ctx.font = `600 ${orgFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, orgTxt, cx, cy + h * 0.16);
   } else {
-    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.94, Math.min(h * 0.19, bw * 0.24) * fontScale, '900');
+    const nmFS = fitFont(ctx, o.perfumeName, bw * 0.92, Math.min(h * 0.165, bw * 0.20) * fontScale, '700');
     ctx.fillStyle = textColor;
-    ctx.font = `900 ${nmFS}px ${FONT}`;
+    ctx.font = `700 ${nmFS}px ${FONT}`;
     ctx.textAlign = 'center';
     drawCenteredText(ctx, o.perfumeName, cx, cy);
   }

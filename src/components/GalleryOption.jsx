@@ -8,6 +8,7 @@ import { Image as ImageIcon, Upload, Trash2, RefreshCw, Check, X } from 'lucide-
  * and fine-tuning position & width sliders.
  */
 const TEXT_COLOR_SWATCHES = [
+  { label: 'Light Dark (Recommended)', color: '#1F242D' },
   { label: 'Pure Black', color: '#000000' },
   { label: 'Royal Maroon', color: '#5C0A14' },
   { label: 'Antique Gold', color: '#9A6F18' },
@@ -21,11 +22,11 @@ export default function GalleryOption({
   activeImageId = null,
   applyMode = 'background', // 'background' | 'overlay'
   textMode = 'name-only', // 'name-only' | 'full-label'
-  textColor = '#000000',
-  fontScale = 1.1,
-  boxX = 67, // Left/Right %
-  boxY = 46, // Up/Down %
-  boxWidth = 50, // Box Width %
+  textColor = '#1F242D',
+  fontScale = 1.0,
+  boxX = 70, // Left/Right %
+  boxY = 43.5, // Up/Down %
+  boxWidth = 51, // Box Width %
   onUploadImage,
   onSelectImage,
   onReplaceImage,
@@ -207,9 +208,9 @@ export default function GalleryOption({
           <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
-              onClick={() => onBoxPositionChange({ boxX: 67, boxY: 46, boxWidth: 50 })}
+              onClick={() => onBoxPositionChange({ boxX: 70, boxY: 43.5, boxWidth: 51 })}
               className={`py-2 px-2.5 rounded-lg border text-xs font-semibold transition ${
-                boxX === 67 && boxY === 46
+                boxX === 70 && boxY === 43.5
                   ? 'bg-slate-800 border-[#C9A84C] text-[#E6C875]'
                   : 'bg-[#111622] border-slate-800 text-slate-300 hover:border-slate-700'
               }`}

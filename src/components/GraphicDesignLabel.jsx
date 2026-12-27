@@ -76,13 +76,13 @@ export default function GraphicDesignLabel({
       >
         <span
           style={{
-            color: '#0A0A0A',           /* dark text reads on the white box */
-            fontWeight: 800,
+            color: template?.bgColor === '#FFFFFF' ? (template?.nameTextColor || '#1F242D') : '#0A0A0A',
+            fontWeight: template?.nameFontWeight || 700,
             fontSize: nameFontSize,
-            letterSpacing: '0.04em',
+            letterSpacing: '0.03em',
             textTransform: 'uppercase',
             textAlign: 'center',
-            lineHeight: 1.1,
+            lineHeight: 1,
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -95,6 +95,7 @@ export default function GraphicDesignLabel({
 
       {/* ── 2. BOTTOM ROW — volume | price + origin ── */}
       {/* Transparent: text sits over the design's own dark background */}
+      {!template?.nameOnly && (
       <div
         style={{
           position: 'absolute',
@@ -171,6 +172,7 @@ export default function GraphicDesignLabel({
           — {origin || 'Made in INDIA'} —
         </div>
       </div>
+      )}
     </div>
   );
 }

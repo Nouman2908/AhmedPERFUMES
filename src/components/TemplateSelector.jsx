@@ -14,7 +14,7 @@ export default function TemplateSelector({ selectedTemplateId, onSelectTemplate 
           </h2>
         </div>
         <span className="text-[11px] font-mono text-[#C9A84C] bg-[#C9A84C]/10 border border-[#C9A84C]/30 px-2 py-0.5 rounded-full flex items-center gap-1 font-semibold">
-          <Sparkles className="w-3 h-3" /> 8 Luxury Artworks
+          <Sparkles className="w-3 h-3" /> {GRAPHIC_TEMPLATES.length + CLASSIC_TEMPLATES.length} Luxury Artworks
         </span>
       </div>
 
