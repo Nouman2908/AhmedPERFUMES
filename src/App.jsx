@@ -146,11 +146,18 @@ export default function App() {
   const handleSelectBottlePreset = (preset) => {
     setLabelWidthCm(preset.widthCm);
     setLabelHeightCm(preset.heightCm);
-    const grid = computeOptimalSheetGrid(preset.widthCm, preset.heightCm, gapXMm, gapYMm, sheetOrientation);
-    setCols(grid.cols);
-    setRows(grid.rows);
-    setSheetWidthMm(grid.sheetWmm);
-    setSheetHeightMm(grid.sheetHmm);
+    if (preset.cols && preset.rows && sheetOrientation === 'portrait') {
+      setCols(preset.cols);
+      setRows(preset.rows);
+      setSheetWidthMm(304.8);
+      setSheetHeightMm(457.2);
+    } else {
+      const grid = computeOptimalSheetGrid(preset.widthCm, preset.heightCm, gapXMm, gapYMm, sheetOrientation);
+      setCols(grid.cols);
+      setRows(grid.rows);
+      setSheetWidthMm(grid.sheetWmm);
+      setSheetHeightMm(grid.sheetHmm);
+    }
     setPresetId(preset.id);
   };
 

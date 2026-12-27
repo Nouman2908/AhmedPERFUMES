@@ -3,9 +3,10 @@ import { Grid, CheckCircle2, MoveHorizontal } from 'lucide-react';
 
 export const GRID_PRESETS = [
   { id: '6x21', label: '6 × 21 = 126 stickers', cols: 6, rows: 21 },
+  { id: '7x11', label: '7 × 11 = 77 stickers', cols: 7, rows: 11 },
+  { id: '5x18', label: '5 × 18 = 90 stickers', cols: 5, rows: 18 },
   { id: '4x15', label: '4 × 15 = 60 stickers', cols: 4, rows: 15 },
   { id: '3x14', label: '3 × 14 = 42 stickers', cols: 3, rows: 14 },
-  { id: '5x18', label: '5 × 18 = 90 stickers', cols: 5, rows: 18 },
 ];
 
 export default function SheetControls({
